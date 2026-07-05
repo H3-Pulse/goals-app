@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { buildAgendaForDate } from '@/utils/agenda';
 import { addDays, todayISO } from '@/utils/date';
 import { ProgressRing } from '@/components/ProgressRing';
-import { colors, radius, spacing, typography } from '@/theme';
+import { categoryPalette, colors, radius, spacing, typography } from '@/theme';
 
 // Menu 5 — Dashboard: % javore sipas kategorie, streaks aktive, kategoria e lënë pas dore, progres projektesh.
 export function DashboardScreen() {
@@ -49,13 +49,32 @@ export function DashboardScreen() {
     return worst;
   }, [thisWeekByCategory, state.categories]);
 
+  const bestCategory = useMemo(() => {
+    let best: { categoryId: string; ratio: number } | null = null;
+    for (const cat of state.categories) {
+      const cur = thisWeekByCategory[cat.id];
+      if (!cur || cur.total === 0) continue;
+      const ratio = cur.done / cur.total;
+      if (!best || ratio > best.ratio) best = { categoryId: cat.id, ratio };
+    }
+    return best;
+  }, [thisWeekByCategory, state.categories]);
+
   const maxTotal = Math.max(1, ...Object.values(thisWeekByCategory).map((v) => v.total));
 
   return (
     <ScrollView style={[styles.container, { paddingTop: insets.top + spacing.md }]} contentContainerStyle={{ paddingBottom: 80 }}>
       <Text style={styles.header}>Dashboard</Text>
 
-      <Text style={styles.sectionTitle}>% javore sipas kategorie</Text>
+      <View style={styles.chartHeaderRow}>
+        <Text style={styles.sectionTitle}>% javore sipas kategorie</Text>
+        {bestCategory && (
+          <View style={styles.highestBadge}>
+            <Text style={styles.highestBadgeLabel}>highest</Text>
+            <Text style={styles.highestBadgeValue}>{Math.round(bestCategory.ratio * 100)}%</Text>
+          </View>
+        )}
+      </View>
       <View style={styles.chartBox}>
         {state.categories.map((cat) => {
           const cur = thisWeekByCategory[cat.id];
@@ -64,7 +83,7 @@ export function DashboardScreen() {
             <View key={cat.id} style={styles.barRow}>
               <Text style={styles.barLabel} numberOfLines={1}>{cat.name}</Text>
               <View style={styles.barTrack}>
-                <View style={[styles.barFill, { width: `${pct * 100}%`, backgroundColor: cat.color }]} />
+                <View style={[styles.barFill, { width: `${Math.max(pct * 100, pct > 0 ? 6 : 0)}%`, backgroundColor: cat.color }]} />
               </View>
               <Text style={styles.barPct}>{Math.round(pct * 100)}%</Text>
             </View>
@@ -116,20 +135,24 @@ export function DashboardScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.md },
-  header: { ...typography.h2, color: colors.textPrimary, marginBottom: spacing.lg },
-  sectionTitle: { ...typography.h3, color: colors.textPrimary, marginTop: spacing.lg, marginBottom: spacing.sm },
-  chartBox: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
-  barRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
-  barLabel: { width: 100, ...typography.small, color: colors.textSecondary },
-  barTrack: { flex: 1, height: 10, backgroundColor: colors.backgroundAlt, borderRadius: 5, overflow: 'hidden', marginHorizontal: spacing.sm },
-  barFill: { height: 10, borderRadius: 5 },
+  header: { ...typography.h1, color: colors.textPrimary, marginBottom: spacing.lg },
+  sectionTitle: { ...typography.h3, color: colors.textPrimary },
+  chartHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.lg, marginBottom: spacing.sm },
+  highestBadge: { flexDirection: 'row', alignItems: 'baseline', backgroundColor: categoryPalette.Gym, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
+  highestBadgeLabel: { ...typography.eyebrow, color: colors.textPrimary, textTransform: 'uppercase', marginRight: 6 },
+  highestBadgeValue: { ...typography.bodyBold, color: colors.textPrimary },
+  chartBox: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.lg },
+  barRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
+  barLabel: { width: 90, ...typography.smallBold, color: colors.textPrimary },
+  barTrack: { flex: 1, height: 14, backgroundColor: colors.backgroundAlt, borderRadius: radius.pill, overflow: 'hidden', marginHorizontal: spacing.sm },
+  barFill: { height: 14, borderRadius: radius.pill },
   barPct: { width: 40, textAlign: 'right', ...typography.smallBold, color: colors.textPrimary },
   streakRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  streakChip: { backgroundColor: colors.backgroundAlt, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginRight: spacing.sm, marginBottom: spacing.sm },
-  streakChipText: { ...typography.smallBold, color: colors.textPrimary },
-  neglectedBox: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginTop: spacing.md },
-  neglectedTitle: { ...typography.smallBold, color: colors.textSecondary },
-  neglectedBody: { ...typography.bodyBold, color: colors.textPrimary, marginTop: 4 },
+  streakChip: { backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginRight: spacing.sm, marginBottom: spacing.sm },
+  streakChipText: { ...typography.smallBold, color: colors.textOnDark },
+  neglectedBox: { backgroundColor: categoryPalette.Biznes, borderRadius: radius.lg, padding: spacing.lg, marginTop: spacing.md },
+  neglectedTitle: { ...typography.eyebrow, color: colors.textPrimary, textTransform: 'uppercase', opacity: 0.7 },
+  neglectedBody: { ...typography.h3, color: colors.textPrimary, marginTop: spacing.xs },
   projectsGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   projectItem: { width: '33%', alignItems: 'center', marginBottom: spacing.lg },
   projectItemName: { ...typography.small, color: colors.textPrimary, marginTop: spacing.xs, textAlign: 'center' },

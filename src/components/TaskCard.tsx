@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { AgendaItem } from '@/types';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, contrastText, overlayOn, radius, spacing, typography } from '@/theme';
 
 const SWIPE_THRESHOLD = 110;
 
@@ -71,19 +71,25 @@ export function TaskCard({
     translateX.value = withSpring(0);
   };
 
+  const textColor = contrastText(categoryColor);
+  const isDarkText = textColor === colors.textPrimary;
+  const timeColor = isDarkText ? 'rgba(21,22,27,0.6)' : 'rgba(255,255,255,0.85)';
+  const overlaySoft = overlayOn(categoryColor, 'soft');
+  const overlayStrong = overlayOn(categoryColor, 'strong');
+
   return (
     <View style={styles.wrapper}>
       <GestureDetector gesture={gesture}>
         <Animated.View style={[styles.card, { backgroundColor: categoryColor }, animatedStyle]}>
-          <View style={styles.leftIcon}>
+          <View style={[styles.leftIcon, { backgroundColor: overlaySoft }]}>
             <Text style={styles.leftIconText}>{sourceEmoji(item.source)}</Text>
           </View>
           <View style={styles.textBlock}>
-            <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
-            {!!item.time && <Text style={styles.time}>{item.time}</Text>}
+            <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>{item.title}</Text>
+            {!!item.time && <Text style={[styles.time, { color: timeColor }]}>{item.time}</Text>}
           </View>
-          <Pressable style={styles.detailsBtn} onPress={onOpenDetails} hitSlop={8}>
-            <Text style={styles.detailsArrow}>↗</Text>
+          <Pressable style={[styles.detailsBtn, { backgroundColor: overlayStrong }]} onPress={onOpenDetails} hitSlop={8}>
+            <Text style={[styles.detailsArrow, { color: textColor }]}>↗</Text>
           </Pressable>
         </Animated.View>
       </GestureDetector>
@@ -148,17 +154,16 @@ const styles = StyleSheet.create({
   },
   leftIconText: { fontSize: 18 },
   textBlock: { flex: 1 },
-  title: { ...typography.bodyBold, color: colors.textOnDark },
-  time: { ...typography.small, color: 'rgba(255,255,255,0.85)', marginTop: 2 },
+  title: { ...typography.bodyBold },
+  time: { ...typography.small, marginTop: 2 },
   detailsBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(255,255,255,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  detailsArrow: { color: colors.textOnDark, fontSize: 16, fontWeight: '700' },
+  detailsArrow: { fontSize: 16, fontWeight: '700' },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
@@ -174,7 +179,7 @@ const styles = StyleSheet.create({
   popupTitle: { ...typography.h3, color: colors.textPrimary, marginBottom: spacing.md, textAlign: 'center' },
   popupBtn: {
     paddingVertical: spacing.md,
-    borderRadius: radius.sm,
+    borderRadius: radius.pill,
     alignItems: 'center',
     marginBottom: spacing.sm,
   },

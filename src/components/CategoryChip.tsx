@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { radius, spacing, typography } from '@/theme';
+import { contrastText, radius, spacing, typography } from '@/theme';
 
 export function CategoryChip({
   label,
@@ -13,6 +13,7 @@ export function CategoryChip({
   selected: boolean;
   onPress?: () => void;
 }) {
+  const selectedTextColor = contrastText(color);
   return (
     <Pressable
       onPress={onPress}
@@ -21,8 +22,8 @@ export function CategoryChip({
         { borderColor: color, backgroundColor: selected ? color : 'transparent' },
       ]}
     >
-      <View style={[styles.dot, { backgroundColor: selected ? '#fff' : color }]} />
-      <Text style={[styles.label, { color: selected ? '#fff' : color }]}>{label}</Text>
+      <View style={[styles.dot, { backgroundColor: selected ? selectedTextColor : color }]} />
+      <Text style={[styles.label, { color: selected ? selectedTextColor : color }]}>{label}</Text>
     </Pressable>
   );
 }

@@ -11,7 +11,7 @@ import { RoutineProjectsScreen } from '@/screens/RoutineProjectsScreen';
 import { DashboardScreen } from '@/screens/DashboardScreen';
 import { CreateTaskScreen } from '@/screens/CreateTaskScreen';
 import { TaskDetailsScreen } from '@/screens/TaskDetailsScreen';
-import { colors } from '@/theme';
+import { colors, radius } from '@/theme';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -28,9 +28,22 @@ function Tabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.textPrimary,
+        tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+        tabBarLabelStyle: { fontWeight: '700' },
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopWidth: 0,
+          borderTopLeftRadius: radius.lg,
+          borderTopRightRadius: radius.lg,
+          height: 68,
+          paddingTop: 8,
+          shadowColor: '#000',
+          shadowOpacity: 0.06,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: -4 },
+          elevation: 8,
+        },
         tabBarIcon: () => <Text style={{ fontSize: 20 }}>{TAB_ICONS[route.name]}</Text>,
       })}
     >

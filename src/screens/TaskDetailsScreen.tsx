@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/context/AppContext';
 import { buildAgendaForDate } from '@/utils/agenda';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, contrastText, overlayOn, radius, spacing, typography } from '@/theme';
 
 // Ekrani i detajeve të një item-i (hapet nga butoni ↗ te kartat, ose nga timeline).
 export function TaskDetailsScreen({ route, navigation }: any) {
@@ -43,14 +43,24 @@ export function TaskDetailsScreen({ route, navigation }: any) {
       {!item ? (
         <Text style={styles.body}>Item-i s'u gjet (mund të jetë fshirë).</Text>
       ) : (
-        <View style={[styles.card, { backgroundColor: category?.color ?? colors.accent }]}>
-          <Text style={styles.title}>{item.title}</Text>
-          {!!item.time && <Text style={styles.meta}>🕐 {item.time}</Text>}
-          <Text style={styles.meta}>📅 {item.date}</Text>
-          <Text style={styles.meta}>🏷️ {category?.name}</Text>
-          {!!item.notes && <Text style={styles.notes}>{item.notes}</Text>}
-          <Text style={styles.status}>Status: {statusLabel(item.status)}</Text>
-        </View>
+        (() => {
+          const cardColor = category?.color ?? colors.accent;
+          const textColor = contrastText(cardColor);
+          const metaColor = textColor === colors.textPrimary ? 'rgba(21,22,27,0.7)' : 'rgba(255,255,255,0.9)';
+          const notesBg = overlayOn(cardColor, 'soft');
+          return (
+            <View style={[styles.card, { backgroundColor: cardColor }]}>
+              <Text style={[styles.title, { color: textColor }]}>{item.title}</Text>
+              {!!item.time && <Text style={[styles.meta, { color: metaColor }]}>🕐 {item.time}</Text>}
+              <Text style={[styles.meta, { color: metaColor }]}>📅 {item.date}</Text>
+              <Text style={[styles.meta, { color: metaColor }]}>🏷️ {category?.name}</Text>
+              {!!item.notes && (
+                <Text style={[styles.notes, { color: textColor, backgroundColor: notesBg }]}>{item.notes}</Text>
+              )}
+              <Text style={[styles.status, { color: textColor }]}>Status: {statusLabel(item.status)}</Text>
+            </View>
+          );
+        })()
       )}
     </View>
   );
@@ -73,8 +83,8 @@ const styles = StyleSheet.create({
   backBtn: { ...typography.body, color: colors.accent },
   body: { ...typography.body, color: colors.textSecondary },
   card: { borderRadius: radius.lg, padding: spacing.lg },
-  title: { ...typography.h2, color: '#fff', marginBottom: spacing.sm },
-  meta: { ...typography.body, color: 'rgba(255,255,255,0.9)', marginBottom: 4 },
-  notes: { ...typography.body, color: '#fff', marginTop: spacing.md, backgroundColor: 'rgba(255,255,255,0.15)', padding: spacing.sm, borderRadius: radius.sm },
-  status: { ...typography.smallBold, color: '#fff', marginTop: spacing.lg },
+  title: { ...typography.h2, marginBottom: spacing.sm },
+  meta: { ...typography.body, marginBottom: 4 },
+  notes: { ...typography.body, marginTop: spacing.md, padding: spacing.sm, borderRadius: radius.sm },
+  status: { ...typography.smallBold, marginTop: spacing.lg },
 });

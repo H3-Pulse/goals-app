@@ -11,7 +11,7 @@ import { useApp } from '@/context/AppContext';
 import { MONTH_LABELS, WEEKDAY_LABELS_SHORT } from '@/data/defaults';
 import { daysInMonth, todayISO, toLocalWeekday } from '@/utils/date';
 import { buildAgendaForDate, datesWithItemsInMonth } from '@/utils/agenda';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, contrastText, radius, spacing, typography } from '@/theme';
 import { AgendaItem } from '@/types';
 
 const today = todayISO();
@@ -174,6 +174,11 @@ function TimelineRow({
   color: string;
   onPress: () => void;
 }) {
+  const textColor = highlighted ? contrastText(color) : colors.textPrimary;
+  const descColor = highlighted
+    ? (textColor === colors.textPrimary ? 'rgba(21,22,27,0.65)' : 'rgba(255,255,255,0.85)')
+    : colors.textSecondary;
+
   return (
     <View style={styles.timelineRow}>
       <View style={styles.timelineLeft}>
@@ -188,15 +193,15 @@ function TimelineRow({
         onPress={onPress}
       >
         <View style={styles.timelineCardTop}>
-          <Text style={[styles.timelineCardTitle, highlighted && { color: '#fff' }]} numberOfLines={1}>
+          <Text style={[styles.timelineCardTitle, { color: textColor }]} numberOfLines={1}>
             {item.title}
           </Text>
           {!!item.time && (
-            <Text style={[styles.timelineCardTime, highlighted && { color: '#fff' }]}>{item.time}</Text>
+            <Text style={[styles.timelineCardTime, { color: textColor }]}>{item.time}</Text>
           )}
         </View>
         {!!item.notes && (
-          <Text style={[styles.timelineCardDesc, highlighted && { color: 'rgba(255,255,255,0.85)' }]} numberOfLines={1}>
+          <Text style={[styles.timelineCardDesc, { color: descColor }]} numberOfLines={1}>
             {item.notes}
           </Text>
         )}
